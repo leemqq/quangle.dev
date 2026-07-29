@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://quangle.dev/sitemap-index.xml

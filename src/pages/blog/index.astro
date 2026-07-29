@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { selectPosts } from '../../lib/posts';
+
+const posts = selectPosts(await getCollection('blog'), { includeDrafts: import.meta.env.DEV });
+---
+
+<BaseLayout
+  title="Blog"
+  description="Notes on backend engineering, search, performance and LLM tooling by Quang Le."
+>
+  <div class="flow">
+    <h1>Blog</h1>
+    <p class="lede">
+      Notes on backend work — performance, search, and the tooling I build around language models.
+      Newest first. There is also an <a href="/rss.xml">RSS feed</a>.
+    </p>
+
+    {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">No posts yet.</p>}
+  </div>
+</BaseLayout>
