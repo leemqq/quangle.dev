@@ -1,0 +1,72 @@
+---
+import { formatDate, toDateAttribute } from '../lib/date';
+
+interface Entry {
+  id: string;
+  data: {
+    title: string;
+    description: string;
+    publishDate: Date;
+    draft: boolean;
+  };
+}
+
+interface Props {
+  posts: readonly Entry[];
+  /** Blog index shows the description; the home page's short list does not. */
+  showDescription?: boolean;
+}
+
+const { posts, showDescription = true } = Astro.props;
+---
+
+<ul class="post-list stack-list">
+  {
+    posts.map((post) => (
+      <li class="post-list__item">
+        <time class="post-list__date muted small" datetime={toDateAttribute(post.data.publishDate)}>
+          {formatDate(post.data.publishDate)}
+        </time>
+        <h3 class="post-list__title">
+          <a href={`/blog/${post.id}`}>{post.data.title}</a>
+          {post.data.draft && <span class="post-list__draft small">Draft</span>}
+        </h3>
+        {showDescription && <p class="post-list__desc muted">{post.data.description}</p>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .post-list__item + .post-list__item {
+    margin-block-start: var(--sp-6);
+  }
+
+  .post-list__date {
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-list__title {
+    margin-block-start: var(--sp-1);
+    font-size: var(--fs-lg);
+  }
+
+  .post-list__title a {
+    text-decoration-thickness: 1px;
+  }
+
+  .post-list__desc {
+    margin-block-start: var(--sp-2);
+  }
+
+  .post-list__draft {
+    margin-inline-start: var(--sp-2);
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--c-rule);
+    border-radius: 3px;
+    color: var(--c-text-muted);
+    font-weight: 400;
+    vertical-align: middle;
+  }
+</style>
