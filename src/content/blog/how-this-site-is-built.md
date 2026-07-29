@@ -28,7 +28,7 @@ The one non-obvious win is content collections. Posts live as Markdown in
 build time:
 
 ```ts
-schema: z.object({
+schema: z.strictObject({
   title: z.string().min(1),
   description: z.string().min(1),
   publishDate: z.coerce.date(),
@@ -39,9 +39,10 @@ schema: z.object({
 ```
 
 A typo in a date, a missing description, a `draft` flag spelled `drafts` — the
-build fails instead of quietly shipping something wrong. It is the same
-argument as Pydantic at an API boundary: validate at the edge, then trust the
-data everywhere downstream.
+build fails instead of quietly shipping something wrong. `strictObject` is what
+carries that last one: a plain `z.object` would drop the unrecognised key and
+publish the post. It is the same argument as Pydantic at an API boundary:
+validate at the edge, then trust the data everywhere downstream.
 
 ## Hand-written CSS
 

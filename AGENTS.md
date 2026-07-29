@@ -21,11 +21,12 @@ adding a blog post, the content schema and how deploys work — read it first.
 
 ## Sharp edges
 
-- **`npm run verify` builds before it tests, deliberately.** Two test files read
-  `dist/`: the phone-number guard scans rendered HTML, and
-  `src/lib/cv-pdf-link.test.ts` asserts against the built CV page. They
-  `skipIf` when `dist/` is absent, so reordering the script silently weakens
-  both.
+- **`npm run verify` builds before it tests, deliberately.** Three test files
+  read `dist/`: the phone-number guard scans rendered HTML,
+  `src/lib/cv-pdf-link.test.ts` asserts against the built CV page, and
+  `src/styles/code-contrast.test.ts` sweeps the rendered code blocks. They
+  `skipIf` when `dist/` is absent, so reordering the script silently weakens all
+  three.
 - **In `.astro` frontmatter, resolve filesystem paths from `process.cwd()`, not
   `import.meta.url`.** Pages are bundled before they run, so during
   `astro build` `import.meta.url` points into a generated chunk. Getting this
@@ -34,7 +35,7 @@ adding a blog post, the content schema and how deploys work — read it first.
 - **Everything under `src/pages/` is a route**, including a `*.test.ts` file.
   Unit tests belong in `src/lib/`.
 - **`z` re-exported from `astro:content` is deprecated in Astro 7.** Import from
-  `zod` directly, as `src/content.config.ts` does.
+  `zod` directly, as `src/lib/blog-schema.ts` does.
 - **Blog frontmatter is validated by a `strictObject`.** An undeclared key fails
   the build naming it, so a `draft` flag typed as `drafts` cannot publish the
   post. The schema is in `src/lib/blog-schema.ts` rather than inline in
