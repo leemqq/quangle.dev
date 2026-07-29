@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { NAV } from '../config';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="That page does not exist on leemqq.io.vn."
+  noindex={true}
+>
+  <div class="flow">
+    <h1>Page not found</h1>
+    <p class="lede">
+      There is nothing at this address. It may have moved, or the link that sent you here may be
+      wrong.
+    </p>
+    <p>Somewhere to go instead:</p>
+    <ul>
+      {
+        NAV.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

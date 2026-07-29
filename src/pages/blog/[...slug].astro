@@ -1,0 +1,80 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, toDateAttribute } from '../../lib/date';
+import { selectPosts } from '../../lib/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = selectPosts(await getCollection('blog'), { includeDrafts: import.meta.env.DEV });
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  publishDate={post.data.publishDate}
+  updatedDate={post.data.updatedDate}
+>
+  <article class="flow">
+    <header class="post-header">
+      <h1>{post.data.title}</h1>
+      <p class="post-meta muted small">
+        <time datetime={toDateAttribute(post.data.publishDate)}>
+          {formatDate(post.data.publishDate)}
+        </time>
+        {
+          post.data.updatedDate && (
+            <>
+              {' · updated '}
+              <time datetime={toDateAttribute(post.data.updatedDate)}>
+                {formatDate(post.data.updatedDate)}
+              </time>
+            </>
+          )
+        }
+        {post.data.draft && <span> · draft</span>}
+      </p>
+      {
+        post.data.tags.length > 0 && (
+          <p class="post-tags muted small">{post.data.tags.join(' · ')}</p>
+        )
+      }
+    </header>
+
+    <div class="flow post-body">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      <p class="small"><a href="/blog">← All posts</a></p>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-meta {
+    margin-block-start: var(--sp-2);
+  }
+
+  .post-tags {
+    margin-block-start: var(--sp-1);
+  }
+
+  .post-header {
+    padding-block-end: var(--sp-5);
+    border-block-end: 1px solid var(--c-rule);
+  }
+
+  .post-footer {
+    margin-block-start: var(--sp-8);
+    padding-block-start: var(--sp-5);
+    border-block-start: 1px solid var(--c-rule);
+  }
+</style>

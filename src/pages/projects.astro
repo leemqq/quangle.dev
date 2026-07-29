@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ROLES } from '../data/cv';
+
+/**
+ * Everything on this page is professional work, attributed to the employer it
+ * was done for. None of it is a personal side project and it must never be
+ * framed as one — the résumé lists no named personal projects.
+ *
+ * The prose below each heading is written per employer, so the roles are looked
+ * up by organisation rather than by position in `ROLES`. Adding a role to the CV
+ * must never re-point one employer's heading at another's achievements.
+ */
+const roleAt = (organisation: string) => ROLES.find((role) => role.organisation === organisation);
+
+const sdsManager = roleAt('SDS Manager');
+const netpower = roleAt('Netpower AS');
+---
+
+<BaseLayout
+  title="Projects"
+  description="Work Quang Le has built as a backend engineer at SDS Manager and as an intern at Netpower AS — performance, search, data extraction and LLM tooling."
+>
+  <div class="flow">
+    <h1>Projects</h1>
+    <p class="lede">
+      This is professional work, not a portfolio of side projects. Each item below was built as part
+      of my job, and is credited to the employer it was built for.
+    </p>
+
+    {
+      sdsManager && (
+        <>
+          <h2>{sdsManager.organisation}</h2>
+          <p class="muted small">
+            {sdsManager.title} · {sdsManager.location} · {sdsManager.start} – {sdsManager.end}
+          </p>
+
+          <h3>Query and caching performance</h3>
+          <p>
+            SQL query optimisation across the heaviest pages, improving load speed by 400%. The
+            statistical and analytical APIs then moved onto Redis, cutting database load by 60%.
+          </p>
+
+          <h3>Search relevance</h3>
+          <p>
+            Customised Elasticsearch scoring so that misspelled queries still return the right
+            document, and reworked relevance around how people actually search.
+          </p>
+
+          <h3>Safety data sheet extraction</h3>
+          <p>
+            Hardened a complex extraction pipeline until it reached roughly 95% accuracy — the point
+            at which downstream features could be built on its output.
+          </p>
+
+          <h3>Real-time synchronisation</h3>
+          <p>Real-time data synchronisation that raised data freshness by 90%.</p>
+
+          <h3>Observability</h3>
+          <p>
+            Logging and monitoring with Kibana and Logstash, which cut issue resolution time by 80%.
+          </p>
+
+          <h3>Content management</h3>
+          <p>A feature-rich CMS built on Wagtail (Django) with a GraphQL API.</p>
+
+          <h3>LLM integration and MCP servers</h3>
+          <p>
+            Integrated Google Gemini and the Anthropic Claude API to automate internal workflows,
+            and designed and implemented MCP (Model Context Protocol) servers so the models call
+            real tools instead of guessing. Claude Code and Cursor are part of how the team ships.
+          </p>
+        </>
+      )
+    }
+
+    {
+      netpower && (
+        <>
+          <h2>{netpower.organisation}</h2>
+          <p class="muted small">
+            {netpower.title} · {netpower.location} · {netpower.start} – {netpower.end}
+          </p>
+
+          <h3>Marketplace applications</h3>
+          <p>
+            Full-stack marketplace applications for international clients, built with Node.js,
+            React, Java Spring and Python. Elasticsearch for search performance, Redis and caching
+            for read paths, RabbitMQ for queueing, and RBAC and ABAC for access control.
+          </p>
+        </>
+      )
+    }
+
+    <h2>Personal projects</h2>
+    <!-- TODO (owner): add personal or open-source projects here. Nothing is
+         listed because the résumé names none, and inventing them is not an
+         option. One entry per project: name, one-line description, link. -->
+    <p class="placeholder muted">
+      <strong>Placeholder.</strong> Nothing here yet. This section is reserved for personal and open-source
+      projects, to be filled in by hand rather than inferred from the CV.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .placeholder {
+    padding: var(--sp-4);
+    border: 1px dashed var(--c-rule);
+    border-radius: 4px;
+  }
+</style>

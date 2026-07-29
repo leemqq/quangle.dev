@@ -1,0 +1,186 @@
+---
+import { getCollection } from 'astro:content';
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { ELSEWHERE, SITE } from '../config';
+import { selectPosts } from '../lib/posts';
+
+const posts = selectPosts(await getCollection('blog'), {
+  includeDrafts: import.meta.env.DEV,
+  limit: 3,
+});
+
+/** Drawn from the SDS Manager and Netpower entries in `src/data/cv.ts`. */
+const highlights = [
+  {
+    title: 'Making a slow product fast',
+    org: 'SDS Manager',
+    body: 'Rewrote the queries behind the heaviest pages for a 400% improvement in load speed, then moved the statistical and analytical APIs onto Redis, cutting database load by 60%.',
+  },
+  {
+    title: 'Search that tolerates typos',
+    org: 'SDS Manager',
+    body: 'Customised Elasticsearch scoring so misspelled queries still find the right safety data sheet, and reworked relevance around how people actually search.',
+  },
+  {
+    title: 'A document pipeline you can trust',
+    org: 'SDS Manager',
+    body: 'Hardened a complex safety data sheet extraction pipeline to roughly 95% accuracy, and added Kibana and Logstash monitoring that cut issue resolution time by 80%.',
+  },
+  {
+    title: 'LLMs with real tools',
+    org: 'SDS Manager',
+    body: 'Integrated Gemini and the Claude API to automate internal workflows, and designed and implemented MCP servers so the models have proper tools to call rather than prompts to guess from.',
+  },
+];
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <div class="flow">
+    <!-- TODO: no photograph of Quang has been supplied, so the header is
+         typographic by design. If one is added later, place it here. -->
+    <header class="intro">
+      <h1>Quang Le</h1>
+      <p class="headline">{SITE.tagline}</p>
+    </header>
+
+    <p class="lede">
+      I build back ends. Since March 2022 I have been a backend engineer at SDS Manager in Norway,
+      where most of my work is the unglamorous kind that decides whether a product feels fast: query
+      optimisation, search relevance, caching, and the logging you need to find out what actually
+      broke.
+    </p>
+
+    <p>
+      Four years of Python — Django, Flask and FastAPI, REST and async endpoints, including moving
+      MVC codebases to async architectures. Four years of JavaScript and TypeScript, more than three
+      of them on React. More recently I have been integrating Google Gemini and the Anthropic Claude
+      API into production workflows, and building MCP servers so those models have real tools to
+      call.
+    </p>
+
+    <h2>What I work on</h2>
+    <ul>
+      <li>
+        <strong>Backend performance.</strong> Schema design, N+1 query elimination, indexing and complex
+        conditions across SQL Server, PostgreSQL and MongoDB; Redis and Memcached in front of the expensive
+        paths.
+      </li>
+      <li>
+        <strong>Search and relevance.</strong> Elasticsearch, including custom scoring, plus the rest
+        of the ELK stack for logging and monitoring.
+      </li>
+      <li>
+        <strong>Data extraction.</strong> Turning messy documents into structured records reliably enough
+        to build features on.
+      </li>
+      <li>
+        <strong>LLM tooling.</strong> Gemini and Claude API integrations, and MCP servers for tool-augmented
+        interactions.
+      </li>
+      <li>
+        <strong>Real-time and async.</strong> Celery, RabbitMQ, server-sent events, WebSockets and polling,
+        on Linux and Docker.
+      </li>
+    </ul>
+
+    <h2>Selected work</h2>
+    <ul class="highlights stack-list">
+      {
+        highlights.map((item) => (
+          <li>
+            <h3 class="highlights__title">{item.title}</h3>
+            <p class="highlights__org muted small">{item.org}</p>
+            <p class="highlights__body">{item.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="small"><a href="/projects">More on what I have built →</a></p>
+
+    <h2>Writing</h2>
+    {
+      posts.length > 0 ? (
+        <>
+          <PostList posts={posts} showDescription={false} headingLevel={3} />
+          <p class="small">
+            <a href="/blog">All posts →</a>
+          </p>
+        </>
+      ) : (
+        <p class="muted">No posts yet.</p>
+      )
+    }
+
+    <h2>Elsewhere</h2>
+    <ul class="elsewhere stack-list">
+      {
+        ELSEWHERE.map((link) => (
+          <li>
+            <span class="elsewhere__label muted small">{link.label}</span>
+            <a href={link.href}>{link.handle}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  /* With no photograph, the header earns its place typographically: the name
+     set large, the role beneath it in small caps-ish tracking, and a hairline
+     to close the block off from the prose. */
+  .intro {
+    padding-block-end: var(--sp-5);
+    border-block-end: 1px solid var(--c-rule);
+  }
+
+  .headline {
+    margin-block-start: var(--sp-2);
+    color: var(--c-text-muted);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .highlights > li + li {
+    margin-block-start: var(--sp-5);
+  }
+
+  .highlights__title {
+    font-size: var(--fs-base);
+    font-weight: 650;
+  }
+
+  .highlights__org {
+    margin-block-start: 0;
+  }
+
+  .highlights__body {
+    margin-block-start: var(--sp-2);
+  }
+
+  .elsewhere > li {
+    display: flex;
+    gap: var(--sp-3);
+    align-items: baseline;
+  }
+
+  .elsewhere > li + li {
+    margin-block-start: var(--sp-2);
+  }
+
+  .elsewhere__label {
+    flex: none;
+    width: 5.5rem;
+  }
+
+  @media (max-width: 30rem) {
+    .elsewhere > li {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+</style>

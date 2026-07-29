@@ -1,0 +1,189 @@
+---
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EDUCATION, ROLES, SKILLS } from '../data/cv';
+import { CONTACT } from '../config';
+
+/**
+ * The download link appears only if a PDF is actually committed to `public/`,
+ * and the size shown is read off that file rather than typed in, so it cannot
+ * drift.
+ *
+ * NOTE: this PDF is Quang's résumé verbatim and contains his phone number. The
+ * owner decided to publish it with that consequence explained and accepted. The
+ * number is not repeated in any HTML, and
+ * `src/lib/no-phone-number.test.ts` still guards every rendered page — this one
+ * asset is its only exemption.
+ */
+const PDF_PATH = '/quang-le-cv.pdf';
+
+/*
+ * Resolved from `process.cwd()`, which is the project root for both `astro dev`
+ * and `astro build`. Not from `import.meta.url`: this module is bundled before
+ * it runs, so at build time that points into a generated chunk rather than
+ * `src/pages/`, and the lookup silently misses.
+ */
+function readPdf(): { sizeKb: number } | null {
+  try {
+    const stats = statSync(join(process.cwd(), 'public', PDF_PATH));
+    return { sizeKb: Math.round(stats.size / 1024) };
+  } catch {
+    return null;
+  }
+}
+
+const pdf = readPdf();
+---
+
+<BaseLayout
+  title="CV"
+  description="Curriculum vitae of Quang Le — senior Python developer and full stack engineer, backend engineer at SDS Manager since 2022."
+>
+  <div class="flow">
+    <h1>CV</h1>
+    <p class="lede">
+      Senior Python Developer / Full Stack Engineer. Backend engineer at SDS Manager in Norway since
+      March 2022.
+    </p>
+    {
+      pdf && (
+        <p class="cv-download">
+          <a href={PDF_PATH} download type="application/pdf">
+            Download CV
+          </a>
+          <span class="muted small"> PDF, {pdf.sizeKb} KB</span>
+        </p>
+      )
+    }
+
+    <h2>Contact</h2>
+    <ul class="stack-list contact">
+      <li>
+        <span class="contact__label muted small">Email</span>
+        <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+      </li>
+      <li>
+        <span class="contact__label muted small">GitHub</span>
+        <a href={CONTACT.github}>github.com/leemqq</a>
+      </li>
+      <li>
+        <span class="contact__label muted small">LinkedIn</span>
+        <a href={CONTACT.linkedin}>linkedin.com/in/leemqq</a>
+      </li>
+    </ul>
+
+    <h2>Experience</h2>
+    {
+      ROLES.map((role) => (
+        <section class="entry">
+          <h3>
+            {role.title}, {role.organisation}
+          </h3>
+          <p class="entry__meta muted small">
+            {role.location} · {role.start} – {role.end}
+          </p>
+          <ul class="entry__list">
+            {role.highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <h2>Skills</h2>
+    {
+      SKILLS.map((group) => (
+        <section class="entry">
+          <h3>{group.name}</h3>
+          <p class="entry__meta">{group.summary}</p>
+          <ul class="entry__list tag-list">
+            {group.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <h2>Education</h2>
+    {
+      EDUCATION.map((entry) => (
+        <section class="entry">
+          <h3>
+            {entry.qualification}, {entry.institution}
+          </h3>
+          <p class="entry__meta muted small">
+            {entry.location} · {entry.start} – {entry.end}
+          </p>
+          <ul class="entry__list">
+            {entry.detail.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .cv-download {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2);
+  }
+
+  .contact > li {
+    display: flex;
+    gap: var(--sp-3);
+    align-items: baseline;
+  }
+
+  .contact > li + li {
+    margin-block-start: var(--sp-2);
+  }
+
+  .contact__label {
+    flex: none;
+    width: 5.5rem;
+  }
+
+  /* `.entry` sits inside `.flow`, which handles the space above each section. */
+  .entry__meta {
+    margin-block-start: var(--sp-1);
+  }
+
+  .entry__list {
+    margin-block-start: var(--sp-3);
+  }
+
+  /* Skill lists are long and flat; a wrapping row of chips reads faster than
+     forty bullet points. */
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    list-style: none;
+    padding: 0;
+  }
+
+  .tag-list > li {
+    margin-block-start: 0;
+    padding: 0.15em 0.55em;
+    border: 1px solid var(--c-rule);
+    border-radius: 3px;
+    background: var(--c-surface);
+    font-size: var(--fs-sm);
+  }
+
+  @media (max-width: 30rem) {
+    .contact > li {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+</style>

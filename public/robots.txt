@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leemqq.io.vn/sitemap-index.xml

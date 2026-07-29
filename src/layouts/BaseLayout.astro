@@ -1,0 +1,44 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE } from '../config';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  publishDate?: Date;
+  updatedDate?: Date;
+  noindex?: boolean;
+}
+
+const { title, description, type, publishDate, updatedDate, noindex } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.locale}>
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      type={type}
+      publishDate={publishDate}
+      updatedDate={updatedDate}
+      noindex={noindex}
+    />
+  </head>
+  <body>
+    <div class="page">
+      <a class="skip-link" href="#main">Skip to content</a>
+      <SiteHeader />
+      <main id="main" class="main">
+        <div class="wrap">
+          <slot />
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  </body>
+</html>
