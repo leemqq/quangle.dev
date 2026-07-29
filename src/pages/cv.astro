@@ -1,18 +1,40 @@
 ---
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { EDUCATION, ROLES, SKILLS } from '../data/cv';
 import { CONTACT } from '../config';
 
 /**
- * The download link appears only if a PDF is actually committed to `public/`.
- * No PDF has been supplied, so today this resolves to `false` and no link is
- * rendered — dropping the file in is enough to turn it on.
+ * The download link appears only if a PDF is actually committed to `public/`,
+ * and the size shown is read off that file rather than typed in, so it cannot
+ * drift.
+ *
+ * NOTE: this PDF is Quang's résumé verbatim and contains his phone number. The
+ * owner decided to publish it with that consequence explained and accepted. The
+ * number is not repeated in any HTML, and
+ * `src/lib/no-phone-number.test.ts` still guards every rendered page — this one
+ * asset is its only exemption.
  */
 const PDF_PATH = '/quang-le-cv.pdf';
-const pdfExists = existsSync(fileURLToPath(new URL(`../../public${PDF_PATH}`, import.meta.url)));
+
+/*
+ * Resolved from `process.cwd()`, which is the project root for both `astro dev`
+ * and `astro build`. Not from `import.meta.url`: this module is bundled before
+ * it runs, so at build time that points into a generated chunk rather than
+ * `src/pages/`, and the lookup silently misses.
+ */
+function readPdf(): { sizeKb: number } | null {
+  try {
+    const stats = statSync(join(process.cwd(), 'public', PDF_PATH));
+    return { sizeKb: Math.round(stats.size / 1024) };
+  } catch {
+    return null;
+  }
+}
+
+const pdf = readPdf();
 ---
 
 <BaseLayout
@@ -26,11 +48,12 @@ const pdfExists = existsSync(fileURLToPath(new URL(`../../public${PDF_PATH}`, im
       March 2022.
     </p>
     {
-      pdfExists && (
-        <p class="small">
-          <a href={PDF_PATH} download>
-            Download as PDF
+      pdf && (
+        <p class="cv-download">
+          <a href={PDF_PATH} download type="application/pdf">
+            Download CV
           </a>
+          <span class="muted small"> PDF, {pdf.sizeKb} KB</span>
         </p>
       )
     }
@@ -107,6 +130,13 @@ const pdfExists = existsSync(fileURLToPath(new URL(`../../public${PDF_PATH}`, im
 </BaseLayout>
 
 <style>
+  .cv-download {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2);
+  }
+
   .contact > li {
     display: flex;
     gap: var(--sp-3);

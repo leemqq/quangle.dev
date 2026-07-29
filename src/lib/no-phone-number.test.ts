@@ -1,19 +1,40 @@
 /**
- * Quang's phone number is on his résumé and must never reach the website — not
- * in a page, not in structured data, not in a source comment. This test walks
- * every authored file and fails on anything phone-shaped.
+ * Guards Quang's phone number against reaching the site's markup.
  *
- * It is a guard, not a formality: the CV page is exactly the sort of page where
- * a well-meaning future edit adds one.
+ * SCOPE, and why it is what it is:
+ *
+ * The owner decided to publish his résumé PDF verbatim at
+ * `public/quang-le-cv.pdf`, phone number included, with the privacy consequence
+ * explained and accepted. That one asset is therefore an explicit, named
+ * exemption below — not a hole in the guard.
+ *
+ * Everything else is still checked, in two passes:
+ *
+ *   1. Authored sources under `src/` and `public/` — so the number cannot be
+ *      typed into a page, a data module, or even a comment.
+ *   2. Every rendered `.html` file in `dist/` — the actual bytes a visitor
+ *      receives. This is the pass that matters, and it is why `npm run verify`
+ *      builds before it tests.
+ *
+ * Adding another binary asset to the exemption list is a deliberate act that
+ * should come with the same explicit decision.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, relative as relativePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
-const SEARCH_DIRS = ['src', 'public'];
+/**
+ * Deliberately published by the owner, phone number and all. Never scanned, and
+ * never silently extended: one entry, one decision.
+ */
+const PUBLISHED_WITH_PHONE_NUMBER = ['public/quang-le-cv.pdf'];
+
+const AUTHORED_DIRS = ['src', 'public'];
+
+/** Text formats worth scanning. Binary assets are covered by the list above. */
 const SEARCHABLE_EXTENSIONS = new Set([
   '.astro',
   '.ts',
@@ -52,41 +73,77 @@ const PHONE_PATTERNS: ReadonlyArray<{ pattern: RegExp; label: string }> = [
   },
 ];
 
-function walk(dir: string): string[] {
-  return readdirSync(dir).flatMap((entry) => {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) return walk(full);
-    return SEARCHABLE_EXTENSIONS.has(extname(full)) ? [full] : [];
-  });
-}
-
 /**
- * This file is the only exemption: it has to contain phone-shaped strings — the
- * patterns themselves and the fixtures below — to do its job.
+ * This file is the other exemption: it has to contain phone-shaped strings — the
+ * patterns themselves and the fixtures at the bottom — to do its job.
  */
 const SELF = relativePath(ROOT, fileURLToPath(import.meta.url));
 
-const files = SEARCH_DIRS.flatMap((dir) => walk(join(ROOT, dir)))
-  .map((file) => relativePath(ROOT, file))
-  .filter((file) => file !== SELF);
-
-describe('authored content', () => {
-  it('found files to check (so a broken walker cannot pass silently)', () => {
-    expect(files.length).toBeGreaterThan(10);
+function walk(dir: string, keep: (file: string) => boolean): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((entry) => {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) return walk(full, keep);
+    return keep(full) ? [full] : [];
   });
+}
 
-  it.each(files)('%s contains no phone number', (file) => {
-    const lines = readFileSync(join(ROOT, file), 'utf8').split('\n');
+const isSearchableText = (file: string) => SEARCHABLE_EXTENSIONS.has(extname(file));
+const isHtml = (file: string) => extname(file) === '.html';
 
-    for (const [index, line] of lines.entries()) {
-      const scrubbed = line.replace(ISO_DATE, '');
-      for (const { pattern, label } of PHONE_PATTERNS) {
-        expect(
-          pattern.test(scrubbed),
-          `${file}:${index + 1} looks like it contains ${label}: ${line.trim()}`,
-        ).toBe(false);
+const exempt = new Set([SELF, ...PUBLISHED_WITH_PHONE_NUMBER]);
+
+const authoredFiles = AUTHORED_DIRS.flatMap((dir) => walk(join(ROOT, dir), isSearchableText))
+  .map((file) => relativePath(ROOT, file))
+  .filter((file) => !exempt.has(file));
+
+const DIST = join(ROOT, 'dist');
+const distBuilt = existsSync(DIST);
+const renderedFiles = walk(DIST, isHtml).map((file) => relativePath(ROOT, file));
+
+function findPhoneNumber(file: string): string | null {
+  const lines = readFileSync(join(ROOT, file), 'utf8').split('\n');
+  for (const [index, line] of lines.entries()) {
+    const scrubbed = line.replace(ISO_DATE, '');
+    for (const { pattern, label } of PHONE_PATTERNS) {
+      if (pattern.test(scrubbed)) {
+        return `${file}:${index + 1} looks like it contains ${label}: ${line.trim().slice(0, 200)}`;
       }
     }
+  }
+  return null;
+}
+
+describe('the published PDF exemption', () => {
+  it('names exactly one file, and that file exists', () => {
+    expect(PUBLISHED_WITH_PHONE_NUMBER).toEqual(['public/quang-le-cv.pdf']);
+    expect(existsSync(join(ROOT, 'public/quang-le-cv.pdf'))).toBe(true);
+  });
+
+  it('does not exempt anything that could be rendered as markup', () => {
+    for (const file of PUBLISHED_WITH_PHONE_NUMBER) {
+      expect(SEARCHABLE_EXTENSIONS.has(extname(file))).toBe(false);
+    }
+  });
+});
+
+describe('authored sources', () => {
+  it('found files to check (so a broken walker cannot pass silently)', () => {
+    expect(authoredFiles.length).toBeGreaterThan(10);
+  });
+
+  it.each(authoredFiles)('%s contains no phone number', (file) => {
+    expect(findPhoneNumber(file)).toBeNull();
+  });
+});
+
+describe.skipIf(!distBuilt)('rendered HTML in dist/', () => {
+  it('found pages to check', () => {
+    expect(renderedFiles.length).toBeGreaterThan(0);
+  });
+
+  it.each(renderedFiles)('%s contains no phone number', (file) => {
+    expect(findPhoneNumber(file)).toBeNull();
   });
 });
 
