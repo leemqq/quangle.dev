@@ -9,12 +9,20 @@ export default defineConfig({
   output: 'static',
   markdown: {
     shikiConfig: {
-      // Two themes, and `defaultColor: false` so Shiki emits `--shiki-light`
-      // and `--shiki-dark` custom properties instead of hard-coding one
-      // theme's colours. `global.css` picks between them with
-      // prefers-color-scheme, which keeps code blocks on the same
-      // no-JavaScript path as the rest of the site.
-      themes: { light: 'github-light', dark: 'github-dark' },
+      /*
+       * Two themes, and `defaultColor: false` so Shiki emits `--shiki-light`
+       * and `--shiki-dark` custom properties instead of hard-coding one
+       * theme's colours. `global.css` picks between them with
+       * prefers-color-scheme, which keeps code blocks on the same
+       * no-JavaScript path as the rest of the site.
+       *
+       * The `-default` pair specifically: every token colour in both clears
+       * WCAG AA against the theme's own background. The older
+       * `github-light`/`github-dark` pair does not — `github-dark` renders
+       * comments at 3.05:1 and `github-light` renders `variable` at 3.49:1.
+       * See `src/styles/code-contrast.test.ts`.
+       */
+      themes: { light: 'github-light-default', dark: 'github-dark-default' },
       defaultColor: false,
     },
   },
@@ -26,11 +34,11 @@ export default defineConfig({
        * URL, but the sitemap defaults to the trailing-slash form. Left alone
        * that advertises `/blog/` while every other signal says `/blog`, so
        * strip the slash here — except on the root, where `https://host/` is
-       * the correct form.
+       * the correct form and the only one a URL can serialize to anyway.
        */
       serialize: (item) => ({
         ...item,
-        url: item.url.replace(/(?<!\/)\/$/, ''),
+        url: new URL(item.url).pathname === '/' ? item.url : item.url.replace(/\/$/, ''),
       }),
     }),
   ],

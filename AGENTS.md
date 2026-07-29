@@ -35,6 +35,13 @@ adding a blog post, the content schema and how deploys work — read it first.
   Unit tests belong in `src/lib/`.
 - **`z` re-exported from `astro:content` is deprecated in Astro 7.** Import from
   `zod` directly, as `src/content.config.ts` does.
+- **Code blocks keep their Shiki theme's own background, not `--c-surface`.**
+  Token colours are only AA against the background the theme was tuned for, and
+  only the `github-*-default` pair clears AA for every token. Both facts are
+  guarded by `src/styles/code-contrast.test.ts`.
+- **`--measure` is the column _box_, not the text measure.** `.wrap` is
+  `border-box` and subtracts a `--gutter` from each side, so 49rem of
+  `--measure` renders as 736px of text.
 
 ## Verifying visual changes
 
@@ -45,7 +52,10 @@ bugs that are not real. Use `chrome-devtools-axi emulate --viewport
 "375x820x2,mobile" --color-scheme dark` and friends.
 
 `src/styles/palette.test.ts` parses `global.css` and asserts WCAG AA for both
-themes, so a palette edit is checked by `npm test`.
+themes, so a palette edit is checked by `npm test`. Syntax-highlighting colours
+are Shiki's rather than the site's, so they have their own guard in
+`src/styles/code-contrast.test.ts`; both share the WCAG arithmetic in
+`src/lib/contrast.ts`.
 
 ## Maintaining this file
 

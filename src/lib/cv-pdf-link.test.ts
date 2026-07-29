@@ -16,9 +16,13 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const ROOT = new URL('../../', import.meta.url).pathname;
+// `fileURLToPath`, not `.pathname`: the latter stays percent-encoded, so a
+// checkout path containing a space would resolve to nothing and `skipIf` would
+// delete every assertion below with a green run.
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 const PDF = join(ROOT, 'public/quang-le-cv.pdf');
 const RENDERED_CV = join(ROOT, 'dist/cv/index.html');

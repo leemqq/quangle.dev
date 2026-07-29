@@ -8,22 +8,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { contrast } from '../lib/contrast';
+
 const CSS = readFileSync(new URL('./global.css', import.meta.url), 'utf8');
-
-/** Relative luminance per WCAG 2.x, from a `#rrggbb` string. */
-function luminance(hex: string): number {
-  const channels = [1, 3, 5].map((offset) => {
-    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-}
-
-/** WCAG contrast ratio, 1 to 21. */
-function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (light + 0.05) / (dark + 0.05);
-}
 
 /**
  * Pulls the custom properties out of one `:root` block. The light theme is the

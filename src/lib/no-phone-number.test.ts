@@ -10,8 +10,10 @@
  *
  * Everything else is still checked, in two passes:
  *
- *   1. Authored sources under `src/` and `public/` — so the number cannot be
- *      typed into a page, a data module, or even a comment.
+ *   1. Authored sources under `src/`, `public/` and `scripts/` — so the number
+ *      cannot be typed into a page, a data module, or even a comment.
+ *      `scripts/` counts because `scripts/og-image.html` is rasterised into the
+ *      published OG image, where a number would ship as pixels.
  *   2. Every rendered `.html` file in `dist/` — the actual bytes a visitor
  *      receives. This is the pass that matters, and it is why `npm run verify`
  *      builds before it tests.
@@ -32,7 +34,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
  */
 const PUBLISHED_WITH_PHONE_NUMBER = ['public/quang-le-cv.pdf'];
 
-const AUTHORED_DIRS = ['src', 'public'];
+const AUTHORED_DIRS = ['src', 'public', 'scripts'];
 
 /** Text formats worth scanning. Binary assets are covered by the list above. */
 const SEARCHABLE_EXTENSIONS = new Set([

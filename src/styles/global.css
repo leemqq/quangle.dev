@@ -38,7 +38,9 @@
   --sp-9: 6rem;
 
   /* ---- Measure ---------------------------------------------------------- */
-  --measure: 46rem; /* 736px of text column */
+  /* 784px column box, which leaves 736px of text measure once `.wrap`
+     subtracts a gutter from each side (border-box). */
+  --measure: 49rem;
   --gutter: var(--sp-5);
 
   /* ---- Palette: light --------------------------------------------------- */
@@ -226,9 +228,13 @@ pre > code {
  * `defaultColor: false` is set in astro.config.ts. Pick a side here so
  * highlighting follows the OS theme with no JavaScript.
  *
- * The block's own background stays `--c-surface` rather than the theme's: a
- * code sample should sit in the page, not float on it as a slab of a different
- * colour.
+ * The background comes from `--shiki-light-bg`/`--shiki-dark-bg` — the exact
+ * background each theme's token colours were tuned against. Forcing
+ * `--c-surface` instead cost enough contrast to push comment tokens below AA,
+ * so the theme's own background wins. The difference is barely visible either
+ * way: #ffffff against a #fdfdfc page, #0d1117 against a #15171a one.
+ *
+ * `src/styles/code-contrast.test.ts` asserts both halves of this.
  */
 .astro-code,
 .astro-code span {
@@ -239,7 +245,7 @@ pre > code {
 }
 
 .astro-code {
-  background-color: var(--c-surface) !important;
+  background-color: var(--shiki-light-bg);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -249,6 +255,10 @@ pre > code {
     font-style: var(--shiki-dark-font-style);
     font-weight: var(--shiki-dark-font-weight);
     text-decoration: var(--shiki-dark-text-decoration);
+  }
+
+  .astro-code {
+    background-color: var(--shiki-dark-bg);
   }
 }
 

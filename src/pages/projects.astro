@@ -6,8 +6,15 @@ import { ROLES } from '../data/cv';
  * Everything on this page is professional work, attributed to the employer it
  * was done for. None of it is a personal side project and it must never be
  * framed as one — the résumé lists no named personal projects.
+ *
+ * The prose below each heading is written per employer, so the roles are looked
+ * up by organisation rather than by position in `ROLES`. Adding a role to the CV
+ * must never re-point one employer's heading at another's achievements.
  */
-const [sdsManager, netpower] = ROLES;
+const roleAt = (organisation: string) => ROLES.find((role) => role.organisation === organisation);
+
+const sdsManager = roleAt('SDS Manager');
+const netpower = roleAt('Netpower AS');
 ---
 
 <BaseLayout

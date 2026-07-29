@@ -32,6 +32,7 @@ schema: z.object({
   title: z.string().min(1),
   description: z.string().min(1),
   publishDate: z.coerce.date(),
+  // Optional, so a post can leave them out and still build.
   tags: z.array(z.string().min(1)).default([]),
   draft: z.boolean().default(false),
 }),
