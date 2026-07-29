@@ -15,9 +15,18 @@ interface Props {
   posts: readonly Entry[];
   /** Blog index shows the description; the home page's short list does not. */
   showDescription?: boolean;
+  /**
+   * Heading level for each post title. The blog index puts this list directly
+   * under its `h1`, so it needs `h2`; the home page nests it under an `h2`
+   * ("Writing") and needs `h3`. Hard-coding one level skips a level on the
+   * other page, which assistive technology reads as a gap in the outline.
+   */
+  headingLevel?: 2 | 3;
 }
 
-const { posts, showDescription = true } = Astro.props;
+const { posts, showDescription = true, headingLevel = 2 } = Astro.props;
+
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
 ---
 
 <ul class="post-list stack-list">
@@ -27,10 +36,10 @@ const { posts, showDescription = true } = Astro.props;
         <time class="post-list__date muted small" datetime={toDateAttribute(post.data.publishDate)}>
           {formatDate(post.data.publishDate)}
         </time>
-        <h3 class="post-list__title">
+        <Heading class="post-list__title">
           <a href={`/blog/${post.id}`}>{post.data.title}</a>
           {post.data.draft && <span class="post-list__draft small">Draft</span>}
-        </h3>
+        </Heading>
         {showDescription && <p class="post-list__desc muted">{post.data.description}</p>}
       </li>
     ))
