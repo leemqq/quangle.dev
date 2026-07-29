@@ -6,7 +6,12 @@
  */
 
 export const SITE = {
-  url: 'https://quangle.dev',
+  /**
+   * The live domain. Note this is not the repository name (`quangle.dev`) —
+   * canonical URLs, the sitemap and the RSS feed all derive from here, so it
+   * has to be the address the site is actually served from, over https.
+   */
+  url: 'https://leemqq.io.vn',
   title: 'Quang Le',
   tagline: 'Senior Python Developer / Full Stack Engineer',
   description:

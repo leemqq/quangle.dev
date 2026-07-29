@@ -22,6 +22,9 @@ export const GET: APIRoute = async (context) => {
       link: `/blog/${post.id}`,
       categories: [...post.data.tags],
     })),
+    // Match the canonical URLs in BaseHead and the sitemap, which are all
+    // slash-free, so a post has exactly one address across every feed.
+    trailingSlash: false,
     customData: `<language>en-gb</language>`,
   });
 };

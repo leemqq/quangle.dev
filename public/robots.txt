@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://quangle.dev/sitemap-index.xml
+Sitemap: https://leemqq.io.vn/sitemap-index.xml
