@@ -16,11 +16,13 @@ export default defineConfig({
        * prefers-color-scheme, which keeps code blocks on the same
        * no-JavaScript path as the rest of the site.
        *
-       * The `-default` pair specifically: every token colour in both clears
-       * WCAG AA against the theme's own background. The older
+       * The `-default` pair specifically: every syntax token colour in both
+       * clears WCAG AA against the theme's own background. The older
        * `github-light`/`github-dark` pair does not — `github-dark` renders
        * comments at 3.05:1 and `github-light` renders `variable` at 3.49:1.
-       * See `src/styles/code-contrast.test.ts`.
+       * Three scopes in each `-default` theme are excluded from that claim
+       * because the theme pairs them with a background of their own; no bundled
+       * grammar reaches them. See `src/styles/code-contrast.test.ts`.
        */
       themes: { light: 'github-light-default', dark: 'github-dark-default' },
       defaultColor: false,

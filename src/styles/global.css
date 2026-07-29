@@ -234,31 +234,32 @@ pre > code {
  * so the theme's own background wins. The difference is barely visible either
  * way: #ffffff against a #fdfdfc page, #0d1117 against a #15171a one.
  *
- * `src/styles/code-contrast.test.ts` asserts both halves of this.
+ * The background is read on the token spans too, not just the `<pre>`. A token
+ * only carries one of its own in an `ansi` block, where Shiki turns escape
+ * sequences into per-token background colours; every other token inherits the
+ * block's, so this is a no-op for ordinary syntax highlighting. Without it an
+ * ANSI foreground would paint on the code background instead of the one it was
+ * paired with, which can land anywhere — white on white included.
+ *
+ * `src/styles/code-contrast.test.ts` asserts all of this.
  */
 .astro-code,
 .astro-code span {
   color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
   font-style: var(--shiki-light-font-style);
   font-weight: var(--shiki-light-font-weight);
   text-decoration: var(--shiki-light-text-decoration);
-}
-
-.astro-code {
-  background-color: var(--shiki-light-bg);
 }
 
 @media (prefers-color-scheme: dark) {
   .astro-code,
   .astro-code span {
     color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
     font-style: var(--shiki-dark-font-style);
     font-weight: var(--shiki-dark-font-weight);
     text-decoration: var(--shiki-dark-text-decoration);
-  }
-
-  .astro-code {
-    background-color: var(--shiki-dark-bg);
   }
 }
 

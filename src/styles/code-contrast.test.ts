@@ -11,12 +11,14 @@
  *
  * So there are two halves, and both matter:
  *
- *   1. The stylesheet must let each theme supply its own background. Checked by
- *      reading `global.css`.
- *   2. The theme pair must clear AA on that background for *every* token, not
- *      just the tokens some post happens to use. Checked by pinning the pair in
- *      `astro.config.ts` to the two themes audited token-by-token, plus a sweep
- *      over the colours actually rendered into `dist/`.
+ *   1. The stylesheet must let each theme supply its own background — on the
+ *      token spans as well as the `<pre>`, since an `ansi` block gives its
+ *      tokens backgrounds of their own. Checked by reading `global.css`.
+ *   2. The theme pair must clear AA on whichever background a token actually
+ *      renders against, not just for the tokens some post happens to use.
+ *      Checked by pinning the pair in `astro.config.ts` to the two themes
+ *      audited scope-by-scope, plus a sweep over the colours rendered into
+ *      `dist/`.
  *
  * The `dist/` sweep requires a build, so `npm run verify` builds before it
  * tests.
@@ -37,10 +39,16 @@ const ASTRO_CONFIG = readFileSync(join(ROOT, 'astro.config.ts'), 'utf8');
 const MIN_RATIO = 4.5;
 
 /**
- * Every token colour in these two clears AA against the theme's own background.
- * The older `github-light`/`github-dark` pair does not: `github-dark` renders
- * comments at 3.05:1 and `github-light` renders `variable` at 3.49:1. Swapping
- * in a theme that has not been audited the same way should fail here.
+ * Every syntax token colour in these two clears AA against the theme's own
+ * background. The older `github-light`/`github-dark` pair does not:
+ * `github-dark` renders comments at 3.05:1 and `github-light` renders
+ * `variable` at 3.49:1. Swapping in a theme that has not been audited the same
+ * way should fail here.
+ *
+ * The audit excludes the scopes each `-default` theme pairs with a background of
+ * its own — `carriage-return` and `markup.ignored`/`markup.untracked`. No
+ * bundled grammar emits them (Shiki normalises CRLF before tokenising), and the
+ * `dist/` sweep below would catch one if a future post managed to.
  */
 const AUDITED_THEMES = { light: 'github-light-default', dark: 'github-dark-default' };
 
@@ -48,6 +56,20 @@ describe('the code-block background', () => {
   it('comes from the theme, not from the site palette', () => {
     expect(CSS).toContain('background-color: var(--shiki-light-bg)');
     expect(CSS).toContain('background-color: var(--shiki-dark-bg)');
+  });
+
+  /**
+   * Only `ansi` tokens carry a background of their own, and they are the case
+   * that matters: an ANSI foreground painted on the code background instead of
+   * the one it was paired with can be white on white.
+   */
+  it('is read on the token spans, not only the pre', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const group = new RegExp(
+        `\\.astro-code,\\s*\\n\\s*\\.astro-code span \\{[^}]*background-color: var\\(--shiki-${scheme}-bg\\)`,
+      );
+      expect(CSS, `token spans do not read --shiki-${scheme}-bg`).toMatch(group);
+    }
   });
 
   it('is not overridden on .astro-code', () => {
@@ -83,14 +105,16 @@ interface RenderedBlock {
   file: string;
   scheme: 'light' | 'dark';
   background: string;
-  tokens: string[];
+  /** Each token's colour paired with the background it actually renders on. */
+  tokens: ReadonlyArray<{ color: string; background: string }>;
 }
 
 const HEX = '#[0-9a-fA-F]{3,6}';
 
 /**
- * Pulls each highlighted block out of the built HTML: the background Shiki
- * declared for it, and every token colour inside it, per theme.
+ * Pulls each highlighted block out of the built HTML, per theme. A token span
+ * that declares its own `--shiki-*-bg` is measured against that; otherwise it
+ * inherits the block's, exactly as the stylesheet resolves it.
  */
 function renderedBlocks(): RenderedBlock[] {
   const DIST = join(ROOT, 'dist');
@@ -102,13 +126,22 @@ function renderedBlocks(): RenderedBlock[] {
 
     for (const match of html.matchAll(/<pre class="astro-code[\s\S]*?<\/pre>/g)) {
       const block = match[0];
+      const spans = [...block.matchAll(/<span style="([^"]*)"/g)].map((span) => span[1] as string);
+
       for (const scheme of ['light', 'dark'] as const) {
-        const background = new RegExp(`--shiki-${scheme}-bg:\\s*(${HEX})`).exec(block)?.[1];
-        if (!background) continue;
-        const tokens = [...block.matchAll(new RegExp(`--shiki-${scheme}:\\s*(${HEX})`, 'g'))].map(
-          (token) => token[1] as string,
-        );
-        blocks.push({ file, scheme, background, tokens: [...new Set(tokens)] });
+        const blockBackground = new RegExp(`--shiki-${scheme}-bg:\\s*(${HEX})`).exec(block)?.[1];
+        if (!blockBackground) continue;
+
+        const seen = new Map<string, { color: string; background: string }>();
+        for (const style of spans) {
+          const color = new RegExp(`--shiki-${scheme}:\\s*(${HEX})`).exec(style)?.[1];
+          if (!color) continue;
+          const background =
+            new RegExp(`--shiki-${scheme}-bg:\\s*(${HEX})`).exec(style)?.[1] ?? blockBackground;
+          seen.set(`${color} on ${background}`, { color, background });
+        }
+
+        blocks.push({ file, scheme, background: blockBackground, tokens: [...seen.values()] });
       }
     }
   }
@@ -126,19 +159,20 @@ describe.skipIf(!existsSync(join(ROOT, 'dist')))('rendered code blocks in dist/'
       expect(
         block.tokens.length,
         `${block.file} (${block.scheme}) yielded no tokens`,
-      ).toBeGreaterThan(3);
+      ).toBeGreaterThan(0);
     }
+    // Corpus-level, not per-block: a short snippet is legitimate, a parser that
+    // finds almost nothing is not.
+    const total = BLOCKS.reduce((count, block) => count + block.tokens.length, 0);
+    expect(total).toBeGreaterThan(6);
   });
 
-  it.each(BLOCKS)(
-    '$file: every $scheme token meets AA on $background',
-    ({ background, tokens }) => {
-      for (const token of tokens) {
-        const ratio = contrast(token, background);
-        expect(ratio, `${token} on ${background} was ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(
-          MIN_RATIO,
-        );
-      }
-    },
-  );
+  it.each(BLOCKS)('$file: every $scheme token meets AA on its own background', ({ tokens }) => {
+    for (const { color, background } of tokens) {
+      const ratio = contrast(color, background);
+      expect(ratio, `${color} on ${background} was ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+        MIN_RATIO,
+      );
+    }
+  });
 });

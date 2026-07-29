@@ -60,6 +60,10 @@ update — the index, the RSS feed and the sitemap all derive from the collectio
 frontmatter with Zod **at build time**. A missing description or a malformed date
 fails the build rather than shipping quietly.
 
+The schema itself lives in `src/lib/blog-schema.ts` — a plain module, so
+`src/lib/blog-schema.test.ts` can assert against the same object the build uses
+instead of a copy that could drift.
+
 | Field         | Type             | Required | Notes                                                 |
 | ------------- | ---------------- | -------- | ----------------------------------------------------- |
 | `title`       | non-empty string | yes      | Rendered as the `<h1>` and used in `<title>`.         |
@@ -68,6 +72,11 @@ fails the build rather than shipping quietly.
 | `updatedDate` | date             | no       | Set when you materially revise a published post.      |
 | `tags`        | string[]         | no       | Defaults to `[]`.                                     |
 | `draft`       | boolean          | no       | Defaults to `false`. See below.                       |
+
+**The schema is strict.** Any key not in that table fails the build with an error
+naming it (`Unrecognized key: "drafts"`), rather than being silently ignored. That
+is deliberate: a `draft` flag typed as `drafts` would otherwise publish the post.
+To use a new key, declare it in `src/lib/blog-schema.ts` first.
 
 **Drafts** are visible in `npm run dev` and excluded from every production
 artefact — page, RSS feed and sitemap alike. That filtering lives in

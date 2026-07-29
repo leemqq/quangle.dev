@@ -35,10 +35,16 @@ adding a blog post, the content schema and how deploys work — read it first.
   Unit tests belong in `src/lib/`.
 - **`z` re-exported from `astro:content` is deprecated in Astro 7.** Import from
   `zod` directly, as `src/content.config.ts` does.
+- **Blog frontmatter is validated by a `strictObject`.** An undeclared key fails
+  the build naming it, so a `draft` flag typed as `drafts` cannot publish the
+  post. The schema is in `src/lib/blog-schema.ts` rather than inline in
+  `src/content.config.ts` so `src/lib/blog-schema.test.ts` exercises the object
+  the build actually uses. Declare a new key there before using it.
 - **Code blocks keep their Shiki theme's own background, not `--c-surface`.**
   Token colours are only AA against the background the theme was tuned for, and
-  only the `github-*-default` pair clears AA for every token. Both facts are
-  guarded by `src/styles/code-contrast.test.ts`.
+  only the `github-*-default` pair clears AA for every syntax token. The
+  background is read on the token spans too, because `ansi` blocks give tokens
+  their own. All of it is guarded by `src/styles/code-contrast.test.ts`.
 - **`--measure` is the column _box_, not the text measure.** `.wrap` is
   `border-box` and subtracts a `--gutter` from each side, so 49rem of
   `--measure` renders as 736px of text.
