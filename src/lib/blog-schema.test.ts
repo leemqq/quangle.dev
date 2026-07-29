@@ -10,16 +10,16 @@
  *
  * These assertions run against the same object `src/content.config.ts` hands to
  * `defineCollection`, not a copy of it.
+ *
+ * There is deliberately no sweep over the committed posts' own frontmatter here.
+ * The strict schema already enforces that at build time for every file the glob
+ * loader reads, drafts included, and `npm run verify` builds before it tests — so
+ * an undeclared key fails earlier, with zod naming the offender. A second
+ * frontmatter parser would only add a way to disagree with real YAML.
  */
-import { readFileSync, readdirSync } from 'node:fs';
-import { extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { blogSchema } from './blog-schema';
-
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const POSTS = join(ROOT, 'src/content/blog');
 
 const VALID = {
   title: 'A post',
@@ -59,30 +59,5 @@ describe('the blog frontmatter schema', () => {
   it('rejects any unrecognised key, not just that one spelling', () => {
     expect(blogSchema.safeParse({ ...VALID, publishedDate: '2026-07-29' }).success).toBe(false);
     expect(blogSchema.safeParse({ ...VALID, author: 'Quang Le' }).success).toBe(false);
-  });
-});
-
-/**
- * Top-level keys of a post's YAML frontmatter. Deliberately shallow: the schema
- * has no nested objects, so a `^key:` sweep of the leading `---` block is enough
- * to catch a key that was used before it was declared.
- */
-function frontmatterKeys(markdown: string): string[] {
-  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(markdown)?.[1] ?? '';
-  return [...block.matchAll(/^([A-Za-z_][\w-]*):/gm)].map((match) => match[1] as string);
-}
-
-const postFiles = readdirSync(POSTS).filter((file) => ['.md', '.mdx'].includes(extname(file)));
-
-describe('the committed posts', () => {
-  it('found posts to check', () => {
-    expect(postFiles.length).toBeGreaterThan(0);
-  });
-
-  it.each(postFiles)('%s uses only keys the schema declares', (file) => {
-    const declared = Object.keys(blogSchema.shape);
-    const used = frontmatterKeys(readFileSync(join(POSTS, file), 'utf8'));
-    expect(used.length).toBeGreaterThan(0);
-    expect(used.filter((key) => !declared.includes(key))).toEqual([]);
   });
 });

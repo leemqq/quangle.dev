@@ -52,10 +52,31 @@ const MIN_RATIO = 4.5;
  */
 const AUDITED_THEMES = { light: 'github-light-default', dark: 'github-dark-default' };
 
+/**
+ * Every `.astro-code` rule in the stylesheet, as its individual selectors and its
+ * body. Parsed rather than matched as text so these assertions pin the wiring and
+ * not the formatting: reordering the selectors or splitting them into rules of
+ * their own has to keep passing.
+ */
+const CODE_RULES = [...CSS.matchAll(/(\.astro-code\b[^{}]*)\{([^{}]*)\}/g)].map((match) => ({
+  selectors: (match[1] as string).split(',').map((part) => part.trim()),
+  body: match[2] as string,
+}));
+
+/** Selectors that take their background from the theme, for one colour scheme. */
+function selectorsUsingThemeBackground(scheme: 'light' | 'dark'): string[] {
+  const declaration = new RegExp(`background-color:\\s*var\\(\\s*--shiki-${scheme}-bg\\s*\\)`);
+  return CODE_RULES.filter((rule) => declaration.test(rule.body)).flatMap((rule) => rule.selectors);
+}
+
 describe('the code-block background', () => {
-  it('comes from the theme, not from the site palette', () => {
-    expect(CSS).toContain('background-color: var(--shiki-light-bg)');
-    expect(CSS).toContain('background-color: var(--shiki-dark-bg)');
+  it('parsed the stylesheet (so a broken parse cannot pass silently)', () => {
+    expect(CODE_RULES.length).toBeGreaterThan(0);
+    expect(CODE_RULES.flatMap((rule) => rule.selectors)).toContain('.astro-code');
+  });
+
+  it.each(['light', 'dark'] as const)('gives the %s block its theme background', (scheme) => {
+    expect(selectorsUsingThemeBackground(scheme)).toContain('.astro-code');
   });
 
   /**
@@ -63,19 +84,15 @@ describe('the code-block background', () => {
    * that matters: an ANSI foreground painted on the code background instead of
    * the one it was paired with can be white on white.
    */
-  it('is read on the token spans, not only the pre', () => {
-    for (const scheme of ['light', 'dark'] as const) {
-      const group = new RegExp(
-        `\\.astro-code,\\s*\\n\\s*\\.astro-code span \\{[^}]*background-color: var\\(--shiki-${scheme}-bg\\)`,
-      );
-      expect(CSS, `token spans do not read --shiki-${scheme}-bg`).toMatch(group);
-    }
+  it.each(['light', 'dark'] as const)('gives %s token spans their theme background', (scheme) => {
+    const spanSelectors = selectorsUsingThemeBackground(scheme).filter((selector) =>
+      /\.astro-code\s+span\b/.test(selector),
+    );
+    expect(spanSelectors, `no span selector reads --shiki-${scheme}-bg`).not.toEqual([]);
   });
 
   it('is not overridden on .astro-code', () => {
-    const rules = [...CSS.matchAll(/\.astro-code\b[^{]*\{([^}]*)\}/g)].map((match) => match[1]);
-    expect(rules.length).toBeGreaterThan(0);
-    for (const body of rules) {
+    for (const { body } of CODE_RULES) {
       expect(body).not.toMatch(/background[^;]*var\(--c-/);
       expect(body).not.toMatch(/background[^;]*!important/);
     }
