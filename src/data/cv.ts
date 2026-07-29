@@ -9,8 +9,13 @@
 
 export interface SkillGroup {
   name: string;
-  /** One-line framing of the group. */
+  /**
+   * Prose framing for the group. Anything sentence-length belongs here rather
+   * than in `items` — the CV page renders items as short chips, and a sentence
+   * in a chip reads badly.
+   */
   summary: string;
+  /** Short names only: a technology, a library, a tool. */
   items: readonly string[];
 }
 
@@ -38,7 +43,7 @@ export const SKILLS: readonly SkillGroup[] = [
   {
     name: 'Python',
     summary:
-      'Four years, across Django, Flask and FastAPI — REST and async endpoints, and moving MVC codebases to async architectures.',
+      'Four years, across Django, Flask and FastAPI — REST and async endpoints, and moving MVC codebases to async architectures. PEP 8 throughout, with type hinting and static analysis.',
     items: [
       'Django',
       'Flask',
@@ -56,7 +61,6 @@ export const SKILLS: readonly SkillGroup[] = [
       'Gunicorn',
       'Pytest',
       'unittest',
-      'PEP 8, type hinting and static analysis',
     ],
   },
   {
@@ -78,13 +82,8 @@ export const SKILLS: readonly SkillGroup[] = [
   {
     name: 'AI and LLM tooling',
     summary:
-      'Integrating hosted models into production workflows, and building the tooling layer they call out to.',
-    items: [
-      'Google Gemini integration',
-      'Anthropic Claude API integration',
-      'Building and deploying MCP (Model Context Protocol) servers for tool-augmented LLM interactions',
-      'AI-assisted development with Claude Code and Cursor',
-    ],
+      'Integrating Google Gemini and the Anthropic Claude API into production workflows, and building and deploying MCP (Model Context Protocol) servers for tool-augmented LLM interactions. AI-assisted development with Claude Code and Cursor.',
+    items: ['Google Gemini', 'Anthropic Claude API', 'MCP servers', 'Claude Code', 'Cursor'],
   },
   {
     name: 'Databases',
@@ -94,11 +93,16 @@ export const SKILLS: readonly SkillGroup[] = [
   },
   {
     name: 'Infrastructure and messaging',
-    summary: 'Search, queues, caching, transport and the environments it all runs in.',
+    summary:
+      'Search, queues, caching, transport and the environments it all runs in — including the full ELK stack and push transports from server-sent events to long and short polling.',
     items: [
-      'ELK stack (Elasticsearch, Logstash, Kibana)',
+      'Elasticsearch',
+      'Logstash',
+      'Kibana',
       'RabbitMQ',
-      'Server-sent events, WebSockets, long and short polling',
+      'Server-sent events',
+      'WebSockets',
+      'Long and short polling',
       'Redis',
       'Memcached',
       'Linux',
