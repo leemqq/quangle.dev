@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  Source for `public/og-image.png`.
+
+  Purely typographic: no photograph of Quang has been supplied and none is
+  invented. Regenerate after editing with:
+
+    npm run og:image
+
+  which rasterises this file at 1200x630 with headless Chrome. The PNG is
+  committed so that neither the build nor the deploy needs a browser.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Quang Le — Open Graph image</title>
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 28px;
+        padding: 96px;
+        background: #fdfdfc;
+        color: #1a1a18;
+        font-family: -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif;
+        font-size: 18px;
+        line-height: 1.5;
+      }
+
+      h1 {
+        font-size: 104px;
+        font-weight: 650;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+
+      .role {
+        color: #5a5a5a;
+        font-size: 34px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .rule {
+        width: 120px;
+        height: 4px;
+        background: #1552b8;
+      }
+
+      .domain {
+        color: #5a5a5a;
+        font-size: 28px;
+        letter-spacing: 0.01em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Quang Le</h1>
+    <div class="rule"></div>
+    <p class="role">Senior Python Developer / Full Stack Engineer</p>
+    <p class="domain">quangle.dev</p>
+  </body>
+</html>
