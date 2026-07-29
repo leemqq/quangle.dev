@@ -1,5 +1,5 @@
 /*
- * Design system for quangle.dev.
+ * Design system for leemqq.io.vn.
  *
  * Hand-written on purpose: the site is a single centred text column, so a
  * framework would add far more weight than it removes. Everything is driven by
@@ -219,6 +219,37 @@ pre > code {
   background: none;
   padding: 0;
   font-size: inherit;
+}
+
+/*
+ * Shiki emits `--shiki-light` and `--shiki-dark` per token because
+ * `defaultColor: false` is set in astro.config.ts. Pick a side here so
+ * highlighting follows the OS theme with no JavaScript.
+ *
+ * The block's own background stays `--c-surface` rather than the theme's: a
+ * code sample should sit in the page, not float on it as a slab of a different
+ * colour.
+ */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
+}
+
+.astro-code {
+  background-color: var(--c-surface) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+    text-decoration: var(--shiki-dark-text-decoration);
+  }
 }
 
 /* ---- Misc content ------------------------------------------------------- */
